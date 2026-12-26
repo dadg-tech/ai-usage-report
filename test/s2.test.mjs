@@ -48,3 +48,11 @@ test('prefer recorded price regardless of load order and flag contradictory bill
   assert.equal(conflict.meta.reconciliation.unresolvedPct,100);
   assert.equal(conflict.guardrails.ok,false);
 });
+
+test('policy compares the selected total before rounding individual model rows', () => {
+  const records = ['one','two'].map(model => ({...event(model), model, recordedCostUsd:0.50000000004}));
+  const r = report([{source:'codex',records}], 'primary');
+  assert.ok(r.meta.reconciliation.views.primary.costUsd > 1);
+  assert.equal(r.guardrails.rules[0].costUsd,r.meta.reconciliation.views.primary.costUsd);
+  assert.equal(r.guardrails.rules[0].status,'WARN');
+});

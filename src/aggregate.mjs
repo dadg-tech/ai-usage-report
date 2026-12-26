@@ -293,7 +293,11 @@ export function buildReport({
   const views = { primary: primary.finalize(), t3: aggregate.finalize() };
   const source = reconciliation.source;
   const budget = views[source] ?? totals;
-  const budgetRows = rows.filter(row => !budgetSource || (row.source === 't3') === (source === 't3'));
+  const budgetRows = [...modelAcc.values()]
+    .filter(row => !budgetSource || (row.source === 't3') === (source === 't3'))
+    .map(({source, provider, model, acc}) => ({
+      source, provider, model, ...acc.finalize(), costUsd: acc.recordedCostUsd + acc.estimatedCostUsd,
+    }));
   const unresolved = reconciliation.conflictTokens + (reconciliation.mixed ? views.t3.tokens : 0);
   const incomplete = source === 'combined-unverified' || !budgetRows.length ||
     budget.unpricedTokens > 0 || budget.unpricedRecords > 0 ||
