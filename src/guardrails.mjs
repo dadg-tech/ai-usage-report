@@ -215,7 +215,7 @@ function formatLimitPct(value) {
  * @param {object} config Normalized config from validateGuardrailsConfig.
  * @param {{ rows: object[], totals: object }} report Aggregated model rows and grand totals.
  */
-export function evaluateGuardrails(config, { rows, totals }) {
+export function evaluateGuardrails(config, { rows, totals, incomplete = false }) {
   const grandTokens = totals?.tokens ?? 0;
   const grandCost = totals?.costUsd ?? 0;
 
@@ -290,6 +290,10 @@ export function evaluateGuardrails(config, { rows, totals }) {
     }
 
     base.status = violated ? rule.severity.toUpperCase() : 'OK';
+    if (incomplete && !violated) {
+      base.status = 'WARN';
+      message += ' (incomplete budget)';
+    }
     base.message = message;
     return base;
   });
@@ -306,7 +310,7 @@ export function evaluateGuardrails(config, { rows, totals }) {
     name: config.name,
     description: config.description ?? '',
     status: overall,
-    ok: summary.fail === 0,
+    ok: !incomplete && summary.fail === 0,
     summary,
     rules: evaluated,
   };

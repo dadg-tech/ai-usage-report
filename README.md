@@ -130,3 +130,18 @@ Parser records keep a provider namespace, explicit request ID, explicit task ID 
 Absent IDs stay null. A cumulative counter describes the input. The record totals contain the calculated delta.
 Cache reads and writes remain separate in totals. Request and task IDs stay out of report exports.
 This metadata does not remove overlap between stores. Select one source for an isolated estimate.
+
+## Reconcile a budget
+
+Use `--budget-source primary` for event stores or `--budget-source t3` for the aggregate only.
+These options select the guardrail input. The source tables remain visible.
+The JSON field `meta.reconciliation.views` holds both totals separately.
+The top-level totals retain the combined view for compatibility.
+Without a selection, mixed sources produce an unverified combined estimate.
+Overlapping costs can exceed a limit in this view. Choose a source for a budget decision.
+
+Provider and request IDs must agree for deduplication. Distinct counters are flagged for review.
+Matching counters prefer the recorded cost. Conflicting recorded prices retain the higher estimate.
+The unresolved percentage counts ambiguous T3 tokens plus conflicting event tokens over combined tokens.
+An incomplete budget cannot return a clean policy result. With an explicit budget source and guardrails,
+the CLI exits 2 for incomplete inputs or 1 for a failed limit.

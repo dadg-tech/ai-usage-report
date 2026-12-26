@@ -1,3 +1,4 @@
+import { reconcile } from './reconcile.mjs';
 import {
   PRIVACY_NOTE,
   SOURCE_NAMES,
@@ -180,6 +181,7 @@ function sortModelRows(a, b) {
  */
 export function buildReport({
   sourceResults = [],
+  budgetSource = null,
   requestedSources = [],
   warnings = [],
   since,
@@ -194,7 +196,8 @@ export function buildReport({
   }
   if (since > until) throw new Error(`--since (${since}) is after --until (${until})`);
 
-  const results = [...sourceResults].sort(
+  const reconciliation = reconcile(sourceResults, since, until, budgetSource);
+  const results = reconciliation.results.sort(
     (a, b) => SOURCE_NAMES.indexOf(a.source) - SOURCE_NAMES.indexOf(b.source)
   );
   const loadedSourceNames = SOURCE_NAMES.filter((source) =>
@@ -205,6 +208,8 @@ export function buildReport({
   const sourceAcc = new Map();
   const dayAcc = new Map();
   const grandAcc = new Accumulator();
+  const primary = new Accumulator();
+  const aggregate = new Accumulator();
   const sourceDays = new Map();
   const pricingCache = new Map();
 
@@ -241,6 +246,7 @@ export function buildReport({
       dayEntry.add(normalizedRecord, cost);
 
       grandAcc.add(normalizedRecord, cost);
+      (source === 't3' ? aggregate : primary).add(normalizedRecord, cost);
 
       let span = sourceDays.get(source);
       if (!span) {
@@ -284,7 +290,19 @@ export function buildReport({
     .sort(([a], [b]) => compareStrings(a, b))
     .map(([day, acc]) => ({ day, ...withShares(acc.finalize(), totals) }));
 
-  const guardrailReport = guardrails ? evaluateGuardrails(guardrails, { rows, totals }) : null;
+  const views = { primary: primary.finalize(), t3: aggregate.finalize() };
+  const source = reconciliation.source;
+  const budget = views[source] ?? totals;
+  const budgetRows = rows.filter(row => !budgetSource || (row.source === 't3') === (source === 't3'));
+  const unresolved = reconciliation.conflictTokens + (reconciliation.mixed ? views.t3.tokens : 0);
+  const incomplete = source === 'combined-unverified' || !budgetRows.length ||
+    budget.unpricedTokens > 0 || budget.unpricedRecords > 0 ||
+    (source !== 't3' && reconciliation.conflicts > 0) ||
+    warnings.some(w => !budgetSource || (String(w).startsWith('t3:') === (source === 't3'))) ||
+    results.some(r => (!budgetSource || (r.source === 't3') === (source === 't3')) && r.warnings?.length);
+  const guardrailReport = guardrails ? evaluateGuardrails(guardrails, {
+    rows: budgetRows, totals: budget, incomplete,
+  }) : null;
 
   const allWarnings = [];
   for (const warning of warnings) allWarnings.push(String(warning));
@@ -303,6 +321,10 @@ export function buildReport({
     days: inclusiveDays(since, until),
     timezone: 'UTC',
     top,
+    reconciliation: {
+      source, incomplete, views, duplicates: reconciliation.duplicates, conflicts: reconciliation.conflicts,
+      unresolvedTokens: unresolved, unresolvedPct: totals.tokens ? roundTo(100 * unresolved / totals.tokens, 4) : 0,
+    },
     estimateEnabled: estimate,
     sourcesRequested: [...requestedSources],
     sourcesLoaded: [...loadedSourceNames],
