@@ -21,7 +21,7 @@ AI coding tools scatter your usage across local caches, JSONL transcripts, and S
 ## Quick Start
 
 ```sh
-git clone https://github.com/TaWerKa111/ai-usage-report.git
+git clone https://github.com/dadg-tech/ai-usage-report.git
 cd ai-usage-report
 npm link
 ```
@@ -103,7 +103,7 @@ AI-инструменты хранят статистику в разных ло
 ### Быстрый старт
 
 ```sh
-git clone https://github.com/TaWerKa111/ai-usage-report.git
+git clone https://github.com/dadg-tech/ai-usage-report.git
 cd ai-usage-report
 npm link
 ai-usage-report --days 7                                      # всё за 7 дней

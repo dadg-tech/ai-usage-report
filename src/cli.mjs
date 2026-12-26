@@ -1,3 +1,4 @@
+import {safeExport} from './export.mjs';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -206,6 +207,9 @@ export function parseArgs(argv) {
       case '--by-day':
         rejectValue();
         opts.byDay = true;
+        break;
+      case '--safe-json':
+        opts.safe = true;
         break;
       case '--json':
         rejectValue();
@@ -427,7 +431,9 @@ export async function main(argv = process.argv.slice(2), io = {}) {
       generatedAt: current.toISOString(),
     });
 
-    if (opts.format === 'json') {
+    if (opts.safe) {
+      stdout.write(JSON.stringify(safeExport(report)) + '\n');
+    } else if (opts.format === 'json') {
       stdout.write(renderJsonReport(report));
     } else if (opts.format === 'csv') {
       stdout.write(renderCsvReport(report));
