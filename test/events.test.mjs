@@ -40,3 +40,12 @@ test('T3 daily buckets remain aggregates even when there is only one request', t
     counter: 'aggregate', taskId: null, requestId: null });
   assert.equal(records[0].unpricedTokens, 150);
 });
+
+test('a later snapshot retains the sole explicit request alias', t=>{
+  const dir=tempDir(t);
+  writeJsonl(dir,'stream.jsonl',[1,10].map(n=>({timestamp,requestId:n===1?'known':undefined,
+    message:{id:'message',model:'demo',usage:{input_tokens:100,output_tokens:n}}})));
+  const {records}=loadClaude(dir);
+  assert.equal(records[0].totals.outputTokens,10);
+  assert.equal(records[0].provenance.requestId,'known');
+});

@@ -144,7 +144,11 @@ export function loadClaude(projectsDir) {
 
   const records = [...groups]
     .sort((a, b) => a.best.tsMs - b.best.tsMs || a.best.order - b.best.order)
-    .map(({ best, day }) => ({ ...best.record, day }));
+    .map(({ best, day, aliases }) => {
+      const requests = [...aliases].map(key => JSON.parse(key)).filter(([,kind]) => kind === 'req');
+      const requestId = requests.length === 1 ? requests[0][2] : null;
+      return { ...best.record, day, provenance: { ...best.record.provenance, requestId } };
+    });
 
   const warnings = [];
   if (malformedLines > 0) warnings.push(`${malformedLines} malformed Claude Code JSONL line(s) ignored`);
