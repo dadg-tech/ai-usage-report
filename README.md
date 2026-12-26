@@ -122,3 +122,11 @@ ai-usage-report --days 30 --guardrails examples/guardrails.example.json  # пр�
 Полный список флагов и переменных окружения — в блоке «All CLI flags & environment variables» выше. Цены встроенного оценщика — справочные, а не счёт от провайдера. В JSON попадают локальные пути к хранилищам (`sources[].path`) — удалите их перед публикацией отчёта. Кэш T3 может включать использование Codex/OpenCode, запущенных через T3, поэтому `--sources all` иногда даёт пересечение; выбирайте источники через `--sources`.
 
 Лицензия: [MIT](LICENSE).
+
+## Usage provenance
+
+JSON source summaries identify a T3 aggregate or a primary event in `usageKind`.
+Parser records keep a provider namespace, explicit request ID, explicit task ID and counter type in `provenance`.
+Absent IDs stay null. A cumulative counter describes the input. The record totals contain the calculated delta.
+Cache reads and writes remain separate in totals. Request and task IDs stay out of report exports.
+This metadata does not remove overlap between stores. Select one source for an isolated estimate.

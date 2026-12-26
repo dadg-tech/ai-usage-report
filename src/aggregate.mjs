@@ -270,6 +270,7 @@ export function buildReport({
     const span = sourceDays.get(source);
     return {
       source,
+      usageKind: source === 't3' ? 'aggregate' : 'event',
       path: result?.path ?? null,
       modelCount,
       firstDay: span?.firstDay ?? null,

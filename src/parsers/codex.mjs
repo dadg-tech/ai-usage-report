@@ -1,3 +1,4 @@
+import { provenance, providerNamespace } from '../event.mjs';
 import { readFileSync } from 'node:fs';
 
 import { TOKEN_FIELDS } from '../constants.mjs';
@@ -182,6 +183,7 @@ export function loadCodex(sessionsDir) {
       const eventModel = currentModel ?? nonEmptyString(entry.payload.model) ?? 'unknown';
       fileRecords.push({
         source: 'codex',
+        provenance: provenance(providerFromMeta, chosen === last ? 'delta' : 'cumulative', entry.payload),
         day,
         provider: providerFromMeta,
         model: eventModel,
@@ -201,6 +203,7 @@ export function loadCodex(sessionsDir) {
     for (const record of fileRecords) {
       record.sessionId = finalSessionId;
       record.provider = record.provider ?? finalProvider;
+      record.provenance.namespace = providerNamespace(record.provider);
       records.push(record);
     }
   }

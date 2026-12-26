@@ -1,3 +1,4 @@
+import { provenance } from '../event.mjs';
 import { readFileSync } from 'node:fs';
 
 import {
@@ -103,8 +104,8 @@ export function loadClaude(projectsDir) {
         nonEmptyString(entry.requestId) ??
         nonEmptyString(entry.request_id) ??
         nonEmptyString(message.requestId);
-      const messageKey = messageId ? `id:${messageId}` : null;
-      const requestKey = requestId ? `req:${requestId}` : null;
+      const messageKey = messageId ? JSON.stringify([provider, "id", messageId]) : null;
+      const requestKey = requestId ? JSON.stringify([provider, "req", requestId]) : null;
       order += 1;
       const candidate = {
         tsMs,
@@ -112,6 +113,7 @@ export function loadClaude(projectsDir) {
         outputTokens: totals.outputTokens,
         record: {
           source: 'claude',
+          provenance: provenance(provider, 'snapshot', { requestId, task_id: entry.task_id }),
           provider,
           model,
           totals,
