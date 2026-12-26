@@ -1,3 +1,4 @@
+import { provenance } from '../event.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
@@ -209,6 +210,7 @@ export async function loadOpenCode(dbPath, options = {}) {
       source: 'opencode',
       day,
       provider: providerFromData(data),
+      provenance: provenance(providerFromData(data), 'delta', data),
       model: modelFromData(data) ?? 'unknown',
       totals,
       records: 1,

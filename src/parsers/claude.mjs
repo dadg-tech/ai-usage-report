@@ -1,3 +1,4 @@
+import { provenance } from '../event.mjs';
 import { readFileSync } from 'node:fs';
 
 import {
@@ -103,8 +104,8 @@ export function loadClaude(projectsDir) {
         nonEmptyString(entry.requestId) ??
         nonEmptyString(entry.request_id) ??
         nonEmptyString(message.requestId);
-      const messageKey = messageId ? `id:${messageId}` : null;
-      const requestKey = requestId ? `req:${requestId}` : null;
+      const messageKey = messageId ? JSON.stringify([provider, "id", messageId]) : null;
+      const requestKey = requestId ? JSON.stringify([provider, "req", requestId]) : null;
       order += 1;
       const candidate = {
         tsMs,
@@ -112,6 +113,7 @@ export function loadClaude(projectsDir) {
         outputTokens: totals.outputTokens,
         record: {
           source: 'claude',
+          provenance: provenance(provider, 'snapshot', { requestId, task_id: entry.task_id }),
           provider,
           model,
           totals,
@@ -142,7 +144,11 @@ export function loadClaude(projectsDir) {
 
   const records = [...groups]
     .sort((a, b) => a.best.tsMs - b.best.tsMs || a.best.order - b.best.order)
-    .map(({ best, day }) => ({ ...best.record, day }));
+    .map(({ best, day, aliases }) => {
+      const requests = [...aliases].map(key => JSON.parse(key)).filter(([,kind]) => kind === 'req');
+      const requestId = requests.length === 1 ? requests[0][2] : null;
+      return { ...best.record, day, provenance: { ...best.record.provenance, requestId } };
+    });
 
   const warnings = [];
   if (malformedLines > 0) warnings.push(`${malformedLines} malformed Claude Code JSONL line(s) ignored`);

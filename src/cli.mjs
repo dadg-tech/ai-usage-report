@@ -57,6 +57,7 @@ Options:
   --by-day              Add a daily trend table.
   --json                Print the full report as JSON (all models).
   --csv                 Print all model rows as CSV (all models).
+  --budget-source <id>  Evaluate the budget on primary events or T3 aggregates (primary, t3).
   --no-estimate         Disable built-in pricing for usage without a recorded cost.
   --guardrails <path>   Validate usage against a custom JSON guardrails policy.
   --t3-cache <path>     Override the T3 Code cache path.
@@ -215,6 +216,10 @@ export function parseArgs(argv) {
         rejectValue();
         if (opts.format === 'json') throw new CliError('--json and --csv cannot be used together');
         opts.format = 'csv';
+        break;
+      case '--budget-source':
+        opts.budgetSource = takeValue();
+        if (!['primary', 't3'].includes(opts.budgetSource)) throw new CliError('Expected --budget-source primary or t3');
         break;
       case '--no-estimate':
         rejectValue();
@@ -411,6 +416,7 @@ export async function main(argv = process.argv.slice(2), io = {}) {
 
     const report = buildReport({
       sourceResults: loaded,
+      budgetSource: opts.budgetSource,
       requestedSources: selection.requested,
       warnings,
       since: period.since,
@@ -432,7 +438,9 @@ export async function main(argv = process.argv.slice(2), io = {}) {
       stdout.write(renderHumanReport(report, { bySource: opts.bySource, byDay: opts.byDay }));
     }
 
-    return report.guardrails && report.guardrails.summary.fail > 0 ? 1 : 0;
+    if (report.guardrails?.summary.fail > 0) return 1;
+    if (opts.budgetSource && report.guardrails && report.meta.reconciliation.incomplete) return 2;
+    return 0;
   } catch (error) {
     if (error instanceof CliError) {
       writeCliError(stderr, error.message);

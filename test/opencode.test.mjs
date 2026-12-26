@@ -178,6 +178,9 @@ test('OpenCode parser works against a minimal message table with only session_id
 
   const result = await loadOpenCode(dbPath);
   assert.equal(result.records.length, 1);
+  assert.deepEqual(result.records[0].provenance, {
+    kind: 'event', counter: 'delta', namespace: 'deepseek', taskId: null, requestId: null,
+  });
   assert.equal(result.records[0].sessionId, 'minimal-session');
   assert.equal(result.records[0].provider, 'deepseek');
   assert.equal(result.records[0].model, 'deepseek-chat');

@@ -1,3 +1,4 @@
+import { provenance } from '../event.mjs';
 import { readFileSync } from 'node:fs';
 
 import { coerceTotals, isPlainObject, isValidDay, nonEmptyString, nonNegative, toEpochMs } from '../utils.mjs';
@@ -95,6 +96,7 @@ export function loadT3(cachePath) {
       if (previous && previous.readAt > readAt) continue;
       const record = {
         source: 't3',
+        provenance: provenance(provider, 'aggregate'),
         day: bucket.day,
         provider,
         model,

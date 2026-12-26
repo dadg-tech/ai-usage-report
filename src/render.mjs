@@ -56,6 +56,13 @@ export function renderHumanReport(report, options = {}) {
   lines.push('===============');
   lines.push(`Period:              ${meta.since} .. ${meta.until} (${meta.days} day${meta.days === 1 ? '' : 's'}, UTC)`);
   lines.push(`Sources loaded:      ${meta.sourcesLoaded.length > 0 ? meta.sourcesLoaded.join(', ') : 'none'}`);
+  const check = meta.reconciliation;
+  if (check) {
+    lines.push(`Budget source:       ${check.source}${check.incomplete ? ' (incomplete)' : ''}`);
+    lines.push(`Primary events:      ${describeCost(check.views.primary)} | T3 aggregates: ${describeCost(check.views.t3)}`);
+    lines.push(`Exact duplicates:    ${check.duplicates} | Conflicts: ${check.conflicts} | Unresolved overlap: ${check.unresolvedPct}% of tokens`);
+    if (check.unresolvedTokens) lines.push('Combined totals below include possible overlap. Use the selected budget view for spending.');
+  }
   lines.push(`Total tokens:        ${fmtTokens(totals.tokens)} (${fmtInt(totals.tokens)})`);
   lines.push(`Total cost:          ${describeCost(totals)}`);
   lines.push(`Cache hit rate:      ${fmtPct(totals.cacheHitPct)}`);
