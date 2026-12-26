@@ -21,7 +21,7 @@ AI coding tools scatter your usage across local caches, JSONL transcripts, and S
 ## Quick Start
 
 ```sh
-git clone https://github.com/TaWerKa111/ai-usage-report.git
+git clone https://github.com/dadg-tech/ai-usage-report.git
 cd ai-usage-report
 npm link
 ```
@@ -103,7 +103,7 @@ AI-инструменты хранят статистику в разных ло
 ### Быстрый старт
 
 ```sh
-git clone https://github.com/TaWerKa111/ai-usage-report.git
+git clone https://github.com/dadg-tech/ai-usage-report.git
 cd ai-usage-report
 npm link
 ai-usage-report --days 7                                      # всё за 7 дней
@@ -145,3 +145,14 @@ Matching counters prefer the recorded cost. Conflicting recorded prices retain t
 The unresolved percentage counts ambiguous T3 tokens plus conflicting event tokens over combined tokens.
 An incomplete budget cannot return a clean policy result. With an explicit budget source and guardrails,
 the CLI exits 2 for incomplete inputs or 1 for a failed limit.
+
+## Local pilot exports
+
+Use --safe-json for numeric totals and a frozen tariff table. Subscription amounts remain unknown.
+Use --tasks attempts.json for an array of task_id, attempt, outcome (success, failure or unknown),
+costUsd, cacheTokens and rereads. Each row represents one attempt. Omit task_id for unattributed rows.
+Keep the detailed result private. No success or an unpriced bound attempt yields a null cost per success.
+
+Use --invoice snapshot.json statement.json for a primary usage comparison. The statement must supply
+UTC timezone, USD currency, since, until, pricing (snapshot version), cachedInputTokens,
+cacheCreationTokens and totalUsd. Missing statements are synthetic. Exit 2 means unresolved.

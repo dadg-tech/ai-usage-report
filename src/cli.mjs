@@ -1,3 +1,6 @@
+import {taskCosts} from './tasks.mjs';
+import {readFileSync} from 'node:fs';
+import {safeExport,compareInvoice} from './export.mjs';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -55,6 +58,7 @@ Options:
   --top <N>             Model rows in the terminal table (default: 15).
   --by-source           Add a detailed per-source breakdown table.
   --by-day              Add a daily trend table.
+  --safe-json           Export numeric totals and a tariff snapshot only.
   --json                Print the full report as JSON (all models).
   --csv                 Print all model rows as CSV (all models).
   --budget-source <id>  Evaluate the budget on primary events or T3 aggregates (primary, t3).
@@ -207,6 +211,9 @@ export function parseArgs(argv) {
         rejectValue();
         opts.byDay = true;
         break;
+      case '--safe-json':
+        opts.safe = true;
+        break;
       case '--json':
         rejectValue();
         if (opts.format === 'csv') throw new CliError('--json and --csv cannot be used together');
@@ -334,6 +341,16 @@ export async function main(argv = process.argv.slice(2), io = {}) {
 
   let opts;
   try {
+    if (argv[0] === '--invoice') {
+      const load=file=>JSON.parse(readFileSync(file,'utf8'));
+      const result=compareInvoice(load(argv[1]),argv[2]?load(argv[2]):null);
+      stdout.write(JSON.stringify(result)+'\n');
+      return result.status==='matched'?0:2;
+    }
+    if (argv[0] === '--tasks') {
+      stdout.write(JSON.stringify(taskCosts(JSON.parse(readFileSync(argv[1],'utf8'))))+'\n');
+      return 0;
+    }
     opts = parseArgs(argv);
   } catch (error) {
     if (error instanceof CliError) {
@@ -427,7 +444,9 @@ export async function main(argv = process.argv.slice(2), io = {}) {
       generatedAt: current.toISOString(),
     });
 
-    if (opts.format === 'json') {
+    if (opts.safe) {
+      stdout.write(JSON.stringify(safeExport(report)) + '\n');
+    } else if (opts.format === 'json') {
       stdout.write(renderJsonReport(report));
     } else if (opts.format === 'csv') {
       stdout.write(renderCsvReport(report));
