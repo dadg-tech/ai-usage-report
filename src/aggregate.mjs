@@ -299,6 +299,10 @@ export function buildReport({
       source, provider, model, ...acc.finalize(), costUsd: acc.recordedCostUsd + acc.estimatedCostUsd,
     }));
   const unresolved = reconciliation.conflictTokens + (reconciliation.mixed ? views.t3.tokens : 0);
+  const primaryIncomplete = !views.primary.records || views.primary.unpricedTokens > 0 ||
+    views.primary.unpricedRecords > 0 || reconciliation.conflicts > 0 ||
+    warnings.some(w => !String(w).startsWith('t3:')) ||
+    results.some(r => r.source !== 't3' && r.warnings?.length);
   const incomplete = source === 'combined-unverified' || !budgetRows.length ||
     budget.unpricedTokens > 0 || budget.unpricedRecords > 0 ||
     (source !== 't3' && reconciliation.conflicts > 0) ||
@@ -326,7 +330,7 @@ export function buildReport({
     timezone: 'UTC',
     top,
     reconciliation: {
-      source, incomplete, views, duplicates: reconciliation.duplicates, conflicts: reconciliation.conflicts,
+      source, incomplete, primaryIncomplete, views, duplicates: reconciliation.duplicates, conflicts: reconciliation.conflicts,
       unresolvedTokens: unresolved, unresolvedPct: totals.tokens ? roundTo(100 * unresolved / totals.tokens, 4) : 0,
     },
     estimateEnabled: estimate,

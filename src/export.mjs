@@ -27,7 +27,7 @@ export function safeExport(report) {
     subscriptionUsd: null,
     primary: view(r.views.primary),
     t3: view(r.views.t3),
-    incomplete: r.incomplete,
+    incomplete: r.primaryIncomplete ?? r.incomplete,
     unresolvedTokens: r.unresolvedTokens,
   };
 }

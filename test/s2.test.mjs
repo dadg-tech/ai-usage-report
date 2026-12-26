@@ -56,3 +56,16 @@ test('policy compares the selected total before rounding individual model rows',
   assert.equal(r.guardrails.rules[0].costUsd,r.meta.reconciliation.views.primary.costUsd);
   assert.equal(r.guardrails.rules[0].status,'WARN');
 });
+
+test('a healthy T3 budget cannot hide incomplete primary invoice data', async () => {
+  const { safeExport } = await import('../src/export.mjs');
+  const rows = [
+    {source:'codex',records:[event('a')],warnings:['missing record']},
+    {source:'t3',records:[event('b')]},
+  ];
+  assert.equal(safeExport(report(rows, 't3')).incomplete, true);
+  rows[0].warnings = [];
+  assert.equal(safeExport(report(rows, 't3')).incomplete, false);
+  rows[0].records.push({...event('a'), recordedCostUsd:2});
+  assert.equal(safeExport(report(rows, 't3')).incomplete, true);
+});
