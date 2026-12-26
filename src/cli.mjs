@@ -58,6 +58,7 @@ Options:
   --top <N>             Model rows in the terminal table (default: 15).
   --by-source           Add a detailed per-source breakdown table.
   --by-day              Add a daily trend table.
+  --safe-json           Export numeric totals and a tariff snapshot only.
   --json                Print the full report as JSON (all models).
   --csv                 Print all model rows as CSV (all models).
   --budget-source <id>  Evaluate the budget on primary events or T3 aggregates (primary, t3).
