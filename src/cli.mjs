@@ -1,3 +1,5 @@
+import {taskCosts} from './tasks.mjs';
+import {readFileSync} from 'node:fs';
 import {safeExport} from './export.mjs';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -338,6 +340,10 @@ export async function main(argv = process.argv.slice(2), io = {}) {
 
   let opts;
   try {
+    if (argv[0] === '--tasks') {
+      stdout.write(JSON.stringify(taskCosts(JSON.parse(readFileSync(argv[1],'utf8'))))+'\n');
+      return 0;
+    }
     opts = parseArgs(argv);
   } catch (error) {
     if (error instanceof CliError) {
