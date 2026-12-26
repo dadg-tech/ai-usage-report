@@ -7,3 +7,13 @@ test('bill retries once per attempt and count successful tasks once',()=>{
   assert.equal(result.costPerSuccess,6); assert.equal(result.tasks.t.cacheTokens,15); assert.equal(result.unassigned.costUsd,7);
   assert.equal(taskCosts([{...row,attempt:1,costUsd:null}]).costPerSuccess,null);
 });
+
+import {compareInvoice} from '../src/export.mjs';
+test('only matching periods, rates and cache quantities reconcile',()=>{
+  const data={schema:'usage/v1',since:'2026-01-01',until:'2026-01-02',pricing:{version:'a'},
+    primary:{recordedCostUsd:3,estimatedCostUsd:2,cachedInputTokens:5,cacheCreationTokens:1}};
+  const bill={since:data.since,until:data.until,currency:'USD',timezone:'UTC',pricing:'a',cachedInputTokens:5,cacheCreationTokens:1,totalUsd:5};
+  assert.equal(compareInvoice(data,null).synthetic,true);
+  assert.equal(compareInvoice(data,bill).status,'matched');
+  for(const key of Object.keys(bill)) assert.equal(compareInvoice(data,{...bill,[key]:null}).status,'unknown');
+});

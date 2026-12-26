@@ -1,6 +1,6 @@
 import {taskCosts} from './tasks.mjs';
 import {readFileSync} from 'node:fs';
-import {safeExport} from './export.mjs';
+import {safeExport,compareInvoice} from './export.mjs';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -340,6 +340,12 @@ export async function main(argv = process.argv.slice(2), io = {}) {
 
   let opts;
   try {
+    if (argv[0] === '--invoice') {
+      const load=file=>JSON.parse(readFileSync(file,'utf8'));
+      const result=compareInvoice(load(argv[1]),argv[2]?load(argv[2]):null);
+      stdout.write(JSON.stringify(result)+'\n');
+      return result.status==='matched'?0:2;
+    }
     if (argv[0] === '--tasks') {
       stdout.write(JSON.stringify(taskCosts(JSON.parse(readFileSync(argv[1],'utf8'))))+'\n');
       return 0;
